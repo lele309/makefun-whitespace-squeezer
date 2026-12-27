@@ -1,20 +1,25 @@
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-const entryName = readdirSync('/input')[0];
-const data = readFileSync('/input/' + entryName);
-let writeAt = 0;
-let mode = 0;
-const total = data.length;
-for (let readAt = 0; readAt < total; readAt++) {
-  const byte = data[readAt];
+const nodeFs = require('node:fs');
+const inputName = nodeFs.readdirSync('/input')[0];
+const bytes = nodeFs.readFileSync('/input/' + inputName);
+let outPos = 0;
+let blankPending = false;
+let lineBegin = true;
+const byteCount = bytes.length;
+for (let idx = 0; idx < byteCount; idx++) {
+  const byte = bytes[idx];
   if (byte === 32 || byte === 9) {
-    if (mode === 1) mode = 2;
+    if (!lineBegin) blankPending = true;
   } else if (byte === 10) {
-    data[writeAt++] = 10;
-    mode = 0;
+    blankPending = false;
+    lineBegin = true;
+    bytes[outPos++] = 10;
   } else {
-    if (mode === 2) data[writeAt++] = 32;
-    mode = 1;
-    data[writeAt++] = byte;
+    if (blankPending) {
+      bytes[outPos++] = 32;
+      blankPending = false;
+    }
+    lineBegin = false;
+    bytes[outPos++] = byte;
   }
 }
-writeFileSync('/output/' + entryName.slice(0, -2) + 'out', data.subarray(0, writeAt));
+nodeFs.writeFileSync('/output/' + inputName.replace(/\.in$/, '.out'), bytes.subarray(0, outPos));

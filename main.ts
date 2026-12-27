@@ -1,23 +1,20 @@
-import * as fs from 'fs';
-const name = fs.readdirSync('/input')[0];
-const buf = fs.readFileSync('/input/' + name);
-const out = Buffer.allocUnsafe(buf.length);
-let o = 0;
-let pending = 0;
-let lineStart = 1;
-const len = buf.length;
-for (let i = 0; i < len; i++) {
-  const b = buf[i];
-  if (b > 32 || (b !== 32 && b !== 9 && b !== 10)) {
-    if (pending) { out[o++] = 32; pending = 0; }
-    lineStart = 0;
-    out[o++] = b;
-  } else if (b === 10) {
-    pending = 0;
-    lineStart = 1;
-    out[o++] = b;
-  } else if (!lineStart) {
-    pending = 1;
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+const entryName = readdirSync('/input')[0];
+const data = readFileSync('/input/' + entryName);
+let writeAt = 0;
+let mode = 0;
+const total = data.length;
+for (let readAt = 0; readAt < total; readAt++) {
+  const byte = data[readAt];
+  if (byte === 32 || byte === 9) {
+    if (mode === 1) mode = 2;
+  } else if (byte === 10) {
+    data[writeAt++] = 10;
+    mode = 0;
+  } else {
+    if (mode === 2) data[writeAt++] = 32;
+    mode = 1;
+    data[writeAt++] = byte;
   }
 }
-fs.writeFileSync('/output/' + name.slice(0, -2) + 'out', out.subarray(0, o));
+writeFileSync('/output/' + entryName.slice(0, -2) + 'out', data.subarray(0, writeAt));
